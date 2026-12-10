@@ -33,7 +33,6 @@
   const fxLayer = document.getElementById('fxLayer');
   const counter = document.getElementById('counter');
   const picRow = document.getElementById('picRow');
-  const fileInput = document.getElementById('fileInput');
 
   const poopBtn = document.getElementById('poopBtn');
   const fartBtn = document.getElementById('fartBtn');
@@ -52,35 +51,121 @@
     return audioCtx;
   }
 
-  // Silly cartoon fart sound
+  // Make distortion curve for extra cursed crunchy farts
+  function makeDistortionCurve(amount = 140) {
+    const samples = 256;
+    const curve = new Float32Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  // Awful, wet, sputtering, distorted cartoon fart sound
   function playFart(short = false) {
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const dur = short ? 0.22 : 0.48;
+    const dur = short ? 0.32 + Math.random() * 0.14 : 0.68 + Math.random() * 0.35;
 
+    // Master output with harsh distortion
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeDistortionCurve(short ? 120 : 210);
+    shaper.oversample = '2x';
+
+    const masterFilter = ctx.createBiquadFilter();
+    masterFilter.type = 'lowpass';
+    masterFilter.Q.setValueAtTime(6.5, now);
+    masterFilter.frequency.setValueAtTime(520 + Math.random() * 280, now);
+    masterFilter.frequency.linearRampToValueAtTime(190, now + dur * 0.45);
+    masterFilter.frequency.linearRampToValueAtTime(760, now + dur * 0.68);
+    masterFilter.frequency.exponentialRampToValueAtTime(120, now + dur);
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.01, now);
+    masterGain.gain.linearRampToValueAtTime(0.42, now + 0.03);
+    // Sputtering volume chops mid-fart
+    const steps = short ? 5 : 10;
+    for (let i = 1; i < steps; i++) {
+      const t = now + (dur * i) / steps;
+      const dip = i % 2 === 0 ? 0.42 : 0.14 + Math.random() * 0.14;
+      masterGain.gain.linearRampToValueAtTime(dip, t);
+    }
+    masterGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    shaper.connect(masterFilter).connect(masterGain).connect(ctx.destination);
+
+    // Layer 1: Flappy low sawtooth with violent pitch wobble
     const osc = ctx.createOscillator();
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
-    const gain = ctx.createGain();
-
     osc.type = 'sawtooth';
-    const startFreq = 75 + Math.random() * 40;
-    osc.frequency.setValueAtTime(startFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(36 + Math.random() * 16, now + dur);
+    const baseFreq = 72 + Math.random() * 38;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.linearRampToValueAtTime(baseFreq * 0.55, now + dur * 0.5);
+    osc.frequency.linearRampToValueAtTime(baseFreq * (Math.random() > 0.45 ? 1.25 : 0.45), now + dur * 0.8);
+    osc.frequency.exponentialRampToValueAtTime(26 + Math.random() * 14, now + dur);
 
-    lfo.frequency.setValueAtTime(22 + Math.random() * 14, now);
-    lfoGain.gain.setValueAtTime(28, now);
+    lfo.type = 'square';
+    lfo.frequency.setValueAtTime(26 + Math.random() * 22, now);
+    lfo.frequency.linearRampToValueAtTime(14 + Math.random() * 12, now + dur);
+    lfoGain.gain.setValueAtTime(48 + Math.random() * 25, now);
     lfo.connect(lfoGain).connect(osc.frequency);
+    osc.connect(shaper);
 
-    gain.gain.setValueAtTime(0.24, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    // Layer 2: Detuned grumpy square sub for extra blat
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'square';
+    sub.frequency.setValueAtTime(baseFreq * 0.51, now);
+    sub.frequency.exponentialRampToValueAtTime(24, now + dur);
+    subGain.gain.setValueAtTime(0.45, now);
+    sub.connect(subGain).connect(shaper);
 
-    osc.connect(gain).connect(ctx.destination);
+    // Layer 3: Wet bubbly splatter noise
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (Math.sin(i * 0.045) > 0 ? 1 : 0.25);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
+    const wetFilter = ctx.createBiquadFilter();
+    wetFilter.type = 'bandpass';
+    wetFilter.Q.setValueAtTime(9, now);
+    for (let i = 0; i < 8; i++) {
+      wetFilter.frequency.setValueAtTime(260 + Math.random() * 1100, now + (dur * i) / 8);
+    }
+    const wetGain = ctx.createGain();
+    wetGain.gain.setValueAtTime(0.55, now);
+    noise.connect(wetFilter).connect(wetGain).connect(shaper);
+
     osc.start(now);
     lfo.start(now);
-    osc.stop(now + dur + 0.03);
-    lfo.stop(now + dur + 0.03);
+    sub.start(now);
+    noise.start(now);
+
+    osc.stop(now + dur + 0.04);
+    lfo.stop(now + dur + 0.04);
+    sub.stop(now + dur + 0.04);
+    noise.stop(now + dur + 0.04);
+
+    // Layer 4: Awful tiny squeaker at the very end (for full farts)
+    if (!short && Math.random() > 0.35) {
+      const sqStart = now + dur - 0.04;
+      const sq = ctx.createOscillator();
+      const sqGain = ctx.createGain();
+      sq.type = 'sawtooth';
+      sq.frequency.setValueAtTime(190, sqStart);
+      sq.frequency.exponentialRampToValueAtTime(420 + Math.random() * 180, sqStart + 0.14);
+      sqGain.gain.setValueAtTime(0.18, sqStart);
+      sqGain.gain.exponentialRampToValueAtTime(0.001, sqStart + 0.16);
+      sq.connect(sqGain).connect(ctx.destination);
+      sq.start(sqStart);
+      sq.stop(sqStart + 0.18);
+    }
   }
 
   // Cartoon plop sound
@@ -269,11 +354,9 @@
     updateCounter();
   });
 
-  // PIC SWITCHER + UPLOAD
+  // PIC SWITCHER
   function renderPicButtons() {
-    picRow.querySelectorAll('[data-pic]').forEach((b) => b.remove());
-    const uploadLabel = picRow.querySelector('.upload-btn');
-
+    picRow.innerHTML = '';
     pics.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -281,7 +364,7 @@
       btn.dataset.pic = String(idx);
       btn.textContent = p.label;
       btn.addEventListener('click', () => selectPic(idx));
-      picRow.insertBefore(btn, uploadLabel);
+      picRow.appendChild(btn);
     });
   }
 
@@ -290,18 +373,6 @@
     personImg.src = pics[idx].src;
     renderPicButtons();
   }
-
-  fileInput.addEventListener('change', () => {
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      pics.push({ label: `pic ${pics.length + 1}`, src: e.target.result });
-      selectPic(pics.length - 1);
-    };
-    reader.readAsDataURL(file);
-    fileInput.value = '';
-  });
 
   // Start
   selectPic(0);

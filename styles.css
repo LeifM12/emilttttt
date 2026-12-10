@@ -58,10 +58,6 @@ body {
   font-weight: bold;
 }
 
-.upload-btn {
-  background: #dff3ff;
-}
-
 /* Main MS-Paint box */
 .box {
   position: relative;
