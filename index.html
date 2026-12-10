@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my cool mog website</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page">
+    <h1 class="title">my cool website</h1>
+    <p class="subtitle">click the buttons lol</p>
+
+    <!-- Simple pic switcher -->
+    <div class="pic-row" id="picRow">
+      <button type="button" class="small-btn active" data-pic="0">pic 1</button>
+      <button type="button" class="small-btn" data-pic="1">pic 2</button>
+      <label class="small-btn upload-btn">
+        + add pic
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </label>
+    </div>
+
+    <!-- Main goofy stage box -->
+    <div class="box" id="stageBox">
+      <div class="sky-sun" aria-hidden="true">☀️</div>
+
+      <div class="characters">
+        <!-- The person's photo -->
+        <div class="person-wrap" id="personWrap">
+          <div class="tiny-caption" id="personCaption"></div>
+          <img id="personImg" src="" alt="the guy" />
+        </div>
+
+        <!-- Badly drawn MS Paint stick-figure mogger (hidden until you click mog him) -->
+        <div class="mogger-wrap" id="moggerWrap" hidden>
+          <div class="speech-bubble" id="speechBubble">haha i mog u</div>
+          <svg class="mspaint-mogger" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg" aria-label="stick figure mogger">
+            <!-- Hair spikes -->
+            <path d="M85 42 L78 20 L98 34 L112 12 L124 34 L145 18 L138 44" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Giant square gigachad head/jaw -->
+            <path d="M82 42 L140 40 L144 92 L128 112 L94 112 L78 90 Z" fill="#fff5d6" stroke="#111" stroke-width="5" stroke-linejoin="round" />
+            <!-- Cool MS paint sunglasses -->
+            <rect x="85" y="56" width="23" height="14" fill="#111" />
+            <rect x="114" y="56" width="23" height="14" fill="#111" />
+            <line x1="108" y1="62" x2="114" y2="62" stroke="#111" stroke-width="4" />
+            <line x1="89" y1="60" x2="95" y2="60" stroke="#fff" stroke-width="2" />
+            <line x1="118" y1="60" x2="124" y2="60" stroke="#fff" stroke-width="2" />
+            <!-- Smug grin + chin cleft -->
+            <path d="M95 88 Q112 99 130 85" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" />
+            <line x1="111" y1="102" x2="111" y2="108" stroke="#111" stroke-width="3" />
+            <!-- Thick neck -->
+            <line x1="102" y1="112" x2="100" y2="128" stroke="#111" stroke-width="5" />
+            <line x1="120" y1="112" x2="122" y2="128" stroke="#111" stroke-width="5" />
+            <!-- Huge triangle torso -->
+            <path d="M62 132 L160 130 L132 215 L90 216 Z" fill="#ff3333" stroke="#111" stroke-width="5" stroke-linejoin="round" />
+            <!-- Drawn six pack on shirt lol -->
+            <text x="111" y="176" text-anchor="middle" font-family="Comic Sans MS, cursive" font-size="16" font-weight="bold" fill="#ffeb3b">MOG</text>
+            <!-- Left flexing lumpy muscle arm -->
+            <path d="M64 138 Q35 122 25 148 Q16 172 36 174 Q50 175 62 158" fill="#fff5d6" stroke="#111" stroke-width="5" />
+            <path d="M25 148 L18 112 L34 110 L38 144" fill="#fff5d6" stroke="#111" stroke-width="5" stroke-linejoin="round" />
+            <!-- Right flexing lumpy muscle arm -->
+            <path d="M158 136 Q188 120 198 148 Q206 172 186 174 Q172 175 158 158" fill="#fff5d6" stroke="#111" stroke-width="5" />
+            <path d="M198 148 L204 112 L188 110 L184 144" fill="#fff5d6" stroke="#111" stroke-width="5" stroke-linejoin="round" />
+            <!-- Stick legs -->
+            <line x1="96" y1="216" x2="82" y2="305" stroke="#111" stroke-width="6" stroke-linecap="round" />
+            <line x1="126" y1="216" x2="142" y2="305" stroke="#111" stroke-width="6" stroke-linecap="round" />
+            <!-- Goofy shoes -->
+            <ellipse cx="72" cy="306" rx="16" ry="7" fill="#111" />
+            <ellipse cx="152" cy="306" rx="16" ry="7" fill="#111" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Grass strip drawn at bottom -->
+      <div class="grass" aria-hidden="true"></div>
+
+      <!-- Layer where poops and farts appear -->
+      <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+    </div>
+
+    <!-- Stupid simple buttons -->
+    <div class="buttons">
+      <button type="button" class="big-btn btn-poop" id="poopBtn">poop 💩</button>
+      <button type="button" class="big-btn btn-fart" id="fartBtn">fart 💨</button>
+      <button type="button" class="big-btn btn-mog" id="mogBtn">mog him 🗿</button>
+      <button type="button" class="big-btn btn-spin" id="spinBtn">spin 🌀</button>
+      <button type="button" class="big-btn btn-reset" id="resetBtn">clean up</button>
+    </div>
+
+    <div class="counter" id="counter">poops: 0 | farts: 0 | mog level: 0</div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

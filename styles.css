@@ -1,0 +1,306 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 14px 40px;
+  background: #ffffff;
+  color: #111111;
+  font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+  text-align: center;
+}
+
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 38px;
+  color: #1a1aff;
+  text-decoration: underline wavy #ff3300;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin: 6px 0 14px;
+  font-size: 16px;
+  color: #444;
+}
+
+/* Simple top pic selector */
+.pic-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.small-btn {
+  font-family: inherit;
+  font-size: 15px;
+  padding: 5px 12px;
+  background: #eeeeee;
+  border: 2px solid #111;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.small-btn:hover {
+  background: #ffff88;
+}
+
+.small-btn.active {
+  background: #7dff7d;
+  font-weight: bold;
+}
+
+.upload-btn {
+  background: #dff3ff;
+}
+
+/* Main MS-Paint box */
+.box {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  background: #cceeff;
+  border: 4px solid #111;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sky-sun {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  font-size: 42px;
+  user-select: none;
+}
+
+.grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: #44cc44;
+  border-top: 3px solid #111;
+  z-index: 1;
+}
+
+.characters {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 18px 26px;
+}
+
+.person-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: bottom center;
+  transition: transform 0.25s ease;
+}
+
+.person-wrap img {
+  max-height: 310px;
+  max-width: 260px;
+  width: auto;
+  height: auto;
+  border: 3px solid #111;
+  background: #fff;
+  display: block;
+  user-select: none;
+}
+
+.tiny-caption {
+  min-height: 22px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #cc0000;
+  margin-bottom: 4px;
+}
+
+/* Squish when pooping */
+.person-wrap.squish img {
+  animation: squishAnim 0.35s ease;
+  transform-origin: bottom center;
+}
+
+@keyframes squishAnim {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.16, 0.82); }
+  70% { transform: scale(0.95, 1.06); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Jiggle when farting */
+.person-wrap.jiggle img {
+  animation: jiggleAnim 0.4s ease;
+  transform-origin: bottom center;
+}
+
+@keyframes jiggleAnim {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-7deg); }
+  45% { transform: rotate(7deg); }
+  70% { transform: rotate(-5deg); }
+}
+
+/* Spinning mode */
+.person-wrap.spinning img {
+  animation: spinFast 0.45s linear infinite;
+}
+
+@keyframes spinFast {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* MS-Paint Mogger */
+.mogger-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: bottom center;
+  animation: popIn 0.22s ease-out;
+}
+
+.mogger-wrap[hidden] {
+  display: none;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.speech-bubble {
+  background: #fff;
+  border: 3px solid #111;
+  border-radius: 14px;
+  padding: 5px 11px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.mspaint-mogger {
+  width: 195px;
+  height: auto;
+  display: block;
+}
+
+/* Effects layer */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.poop-item {
+  position: absolute;
+  font-size: 38px;
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.45s cubic-bezier(0.25, 1.4, 0.5, 1), top 0.45s cubic-bezier(0.45, 0, 0.9, 0.65);
+}
+
+.fart-cloud {
+  position: absolute;
+  font-size: 40px;
+  line-height: 1;
+  user-select: none;
+  animation: fartFly 1.1s ease-out forwards;
+}
+
+@keyframes fartFly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx, 130px), var(--fy, -40px)) scale(1.7) rotate(25deg);
+  }
+}
+
+.stink-text {
+  position: absolute;
+  font-size: 18px;
+  font-weight: bold;
+  color: #3a7d00;
+  animation: stinkFloat 1s ease-out forwards;
+}
+
+@keyframes stinkFloat {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-65px); }
+}
+
+/* Buttons */
+.buttons {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.big-btn {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  padding: 10px 18px;
+  border: 3px solid #111;
+  box-shadow: 3px 3px 0 #111;
+  cursor: pointer;
+}
+
+.big-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #111;
+}
+
+.btn-poop {
+  background: #d89b6a;
+}
+
+.btn-fart {
+  background: #9eff7a;
+}
+
+.btn-mog {
+  background: #ffe14d;
+}
+
+.btn-spin {
+  background: #b8d8ff;
+}
+
+.btn-reset {
+  background: #eeeeee;
+}
+
+.counter {
+  margin-top: 14px;
+  font-size: 15px;
+  color: #333;
+}
